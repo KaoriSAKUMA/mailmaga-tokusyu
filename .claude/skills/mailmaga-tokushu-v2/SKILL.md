@@ -45,6 +45,7 @@ $ARGUMENTS のURLをWebFetchで取得し、以下を収集:
 | 求人リンク | utm_content=job_{求人ID}（求人ごとに個別ID） |
 | コンテンツ記事 | utm_campaign={utm_campaign}_contents / utm_content=contents |
 | おすすめ求人（レコ画像）ブロック | 対象外。詳細は「4. おすすめ求人（レコ画像）ブロック」を参照 |
+| 自社採用告知枠 | utm_campaign=jisha_sales（固定） / utm_content={utm_campaign}（その回の指定値）。詳細は「6-2. 自社採用告知枠」を参照 |
 
 ※特集ページの「ID」（URLの `?id=XXXX`）と「utm_campaign」は別の値。utm_campaignはユーザーが依頼時に指定した値（例：`utm_campaign：385036`）をそのまま使用する。「{ID}b」のように特集ページIDから自動生成しない。
 ※utm_campaignの指定がユーザーから渡されていない場合は、値を推測せずユーザーに確認する。
@@ -295,6 +296,7 @@ C（語りかけ）　：（案C）
 - 求人の番号: 14px
 - セクションラベル（後述）: 13px（bold）
 - 免責・フッターテキスト: 13px
+- 自社採用告知枠: 見出し15px（bold）／本文・リンク14px（本文より控えめ、フッターより大きく）
 - 行間はline-height: 1.7前後を維持する
 
 ### セクションラベル（必須・迷子防止）
@@ -450,6 +452,36 @@ C（語りかけ）　：（案C）
    </tr>
    ```
 
+6-2. **自社採用告知枠**（結びの直後、フッターの区切り線の前。毎回必ず入れる）
+
+   株式会社千葉キャリ（ちばキャリ運営会社）の自社採用の告知。「目立ちすぎず、埋もれすぎず」を狙い、薄いグレー背景の枠に本文より一回り小さい文字で置く。求人リスト・おすすめ求人より目立たせない。
+
+   **文言（確定済み。変更・言い換え・要約をしない）:**
+   - 見出し：このメルマガを届けている私たちと、働きませんか｜採用支援営業
+   - 本文1：「ちばキャリ」に求人を載せる千葉の企業へ、採用の提案をする仕事です。
+   - 本文2：提案して終わりではなく、一緒に悩んで、喜んで。
+   - 本文3：新規のテレアポはなし。入社後半年は先輩に同行するので、業界未経験でもご安心ください。
+   - リンク：募集内容を見る →
+
+   **HTML（`{utm_campaign}` だけをその回の指定値に置き換える。それ以外は一字一句そのまま使う）:**
+   ```html
+   <tr>
+     <td class="sp-hdr" style="padding:0 32px 30px;">
+       <div style="background-color:#f5f5f5;border-radius:8px;padding:18px 20px;">
+         <p style="margin:0 0 8px;font-size:15px;font-weight:bold;color:#444444;line-height:1.6;">このメルマガを届けている私たちと、働きませんか｜採用支援営業</p>
+         <p style="margin:0 0 12px;font-size:14px;color:#555555;line-height:1.8;">「ちばキャリ」に求人を載せる千葉の企業へ、採用の提案をする仕事です。<br>提案して終わりではなく、<span style="white-space:nowrap;">一緒に悩んで、喜んで。</span><br>新規のテレアポはなし。入社後半年は先輩に同行するので、業界未経験でもご安心ください。</p>
+         <p style="margin:0;font-size:14px;line-height:1.6;"><a href="https://www.chibacari.com/career/job/detail/?id=20231241&utm_source=email&utm_medium=newsletter&utm_campaign=jisha_sales&utm_content={utm_campaign}" style="color:#0858a8;text-decoration:none;">募集内容を見る →</a></p>
+       </div>
+     </td>
+   </tr>
+   ```
+   - 背景色は`<table>`/`<td>`ではなく`<div>`に付ける（ダークモード用CSSが`table`/`td`の背景色を`inherit`で打ち消すため、`td`に付けると枠が消える）
+   - 「一緒に悩んで、喜んで。」は`white-space:nowrap`で途中改行を防ぐ（スマホ幅で「喜ん／で。」と割れて決めフレーズが崩れるため）
+   - 自社採用の`utm_campaign`は特集ごとの値にしない（`jisha_sales`固定。全配信の告知クリックを1本で集計し、回ごとの差は`utm_content`で見る）
+   - セクションラベル（「ピックアップ求人」等）は付けない。見出し行がその役割を兼ねる
+   - 生成後、枠内に`{utm_campaign}`が残っていないか確認する
+   - 掲載終了の指示があるまで毎回入れる。終了するときはこの「6-2」節と、Step 2・フォントサイズ・完了報告の告知枠に関する行を削除する
+
 7. **フッター**（区切り線後。パートの境目として padding:32px 32px 0 を取る）
    ```html
    <tr>
@@ -475,3 +507,4 @@ C（語りかけ）　：（案C）
 - 決定したプレヘッダ
 - 付与したUTMパラメータの構成
 - 採用したコンテンツ記事のタイトルとURL
+- 自社採用告知枠を入れたこと、そのリンクのUTM（例：`utm_campaign=jisha_sales&utm_content=385036`）
