@@ -20,7 +20,17 @@ ID: XXXX
 
 ### Step 1: 特集ページから求人情報を収集
 
-$ARGUMENTS のURLをWebFetchで取得し、以下を収集:
+#### 取得方法（必須）
+
+- 特集ページと、掲載されている**全求人の詳細ページ**を、依頼当日にブラウザ（内蔵ブラウザ、またはChrome）で1ページずつ開き、ページの本文テキストをそのまま読み取る
+- **WebFetchは求人情報・特集ページの取得に使わない**。過去に保存された古い版や、AIによる要約が返ることがあり、今のページにない内容が混ざるため
+- ブラウザが使えない場合は、WebFetchで代用して進めない。作業を止めてユーザーに伝え、ブラウザを使える状態にしてもらうか、求人ページの本文を貼ってもらう
+- 求人ごとに、開いた日時とページの「更新日」を控える（Step 7で報告する）
+- 掲載が終了している求人、開けない求人があれば、件名案を出す前にユーザーに伝える
+
+#### 収集する項目
+
+$ARGUMENTS のURLと各求人の詳細ページから、以下を収集:
 - テーマ名（ページのメインタイトル）
 - 特集ページの導入文（タイトル直下にある、特集の趣旨を説明するリード文の全文。メルマガのリード文の要約元になるため必ず取得する）
 - IDは $ARGUMENTS で指定された値をそのまま使用する
@@ -31,7 +41,14 @@ $ARGUMENTS のURLをWebFetchで取得し、以下を収集:
   - 仕事内容
   - 給与
   - 勤務地（都道府県・市区町村・町字まで。丁目・番地は不要）
+  - 応募条件（必須の経験・資格・年齢など）
   - 詳細ページURL（相対パスは `https://www.chibacari.com` を補完）
+
+#### 文面に使ってよい情報（必須）
+
+- 当日開いたページの本文に、根拠になる記述があることだけを書く
+- 「ノルマなし」「テレアポなし」「残業なし」「未経験OK」「転勤なし」などの条件は、**その求人のページに書かれている場合だけ**使う。職種名や「反響営業」などの言葉から推測して足さない
+- 「 」で引用する言葉は、ページにある言葉をそのまま使う
 
 ---
 
@@ -77,7 +94,7 @@ https://chibacaricorp.com/mediawp2/wp-json/wp/v2/posts?per_page=100&page=2&_fiel
 
 #### 選定とユーザー確認
 
-両方の取得元を合わせて、テーマに最も関連性が高い記事を2件選定する（取得元はどちらでも、混在してもよい）。各記事URLをWebFetchで取得して以下を抽出:
+両方の取得元を合わせて、テーマに最も関連性が高い記事を2件選定する（取得元はどちらでも、混在してもよい）。記事一覧の取得はWebFetchでよいが、選定した各記事の本文は必ずブラウザで開いて読む。各記事URLをブラウザで取得して以下を抽出:
 - 記事タイトル（正確なもの）
 - 記事概要（冒頭2〜3文、HTMLタグを除いたテキスト、100〜150文字程度）
 - 記事URL（取得元1は `chibacaricorp.com/mediawp2/`、取得元2は `www.chibacari.com/career/useful/` のURLをそのまま使用）
@@ -239,7 +256,7 @@ C（語りかけ）　：（案C）
 ```html
 <body>
   <div style="display:none;font-size:1px;color:#ffffff;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;mso-hide:all;">{プレヘッダ}</div>
-  <div style="display:none;font-size:1px;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;mso-hide:all;">&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+  <div style="display:none;font-size:1px;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;mso-hide:all;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
   （以下、メール本体のテーブル）
 ```
 
@@ -500,7 +517,20 @@ C（語りかけ）　：（案C）
 
 ---
 
+### Step 6-2: 納品前の照合（必須。終わるまでファイルを渡さない）
+
+1. 特集ページ、全求人の詳細ページ、採用したコンテンツ記事を、ブラウザで**もう一度1ページずつ開き直す**（Step 1で読み取った内容を使い回さない）
+2. 生成したHTMLの文面を1文ずつ、根拠になるページの記述と突き合わせる。対象は、件名、プレヘッダ、リード文、各求人の職種名・会社名・仕事内容・給与・勤務地・応募条件、記事タイトル・記事概要
+3. 根拠の記述が見つからない文は、削除するかページの記述に合わせて直す。「たぶん合っている」で残さない
+4. 直した場合はHTMLを生成し直し、直した文をもう一度照合する
+5. 確認できていないことを「確認済み」と報告しない。「ユーザーが見比べてください」と確認を回さず、自分で照合を終えてから納品する
+6. 修正依頼で求人や記事の文面を変えたときも、変えた文を同じ手順で照合する
+
+---
+
 ### Step 7: 完了報告
+
+- 照合結果の表（求人ごとに、ページを開いた日時・ページの更新日・一致／修正した箇所）
 
 - TEXT版の保存先ファイルパス
 - 決定したメルマガ件名
